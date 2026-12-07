@@ -1,0 +1,9 @@
+data/handbook.md
+data/sample_qa.json
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+.DS_Store
