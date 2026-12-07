@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import time
 
 from .chunker import chunk_by_heading
 from .llm import chat
@@ -145,14 +146,21 @@ def answer(question: str) -> dict:
         f"Employee question: {question.strip()}"
     )
 
-    raw_reply = chat(
-        [
-            {"role": "system", "content": _SYSTEM_PROMPT},
-            {"role": "user", "content": user_msg},
-        ],
-        temperature=0.0,
-        max_tokens=300,
-    )
+    messages = [
+        {"role": "system", "content": _SYSTEM_PROMPT},
+        {"role": "user", "content": user_msg},
+    ]
+    raw_reply = ""
+    for attempt in range(3):
+        try:
+            raw_reply = chat(messages, temperature=0.0, max_tokens=300)
+            break
+        except RuntimeError as exc:
+            err = str(exc)
+            if attempt < 2 and any(code in err for code in ("429", "503", "502")):
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise
 
     parsed = _parse_llm_json(raw_reply)
     if not parsed:
