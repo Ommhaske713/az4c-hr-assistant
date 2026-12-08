@@ -83,7 +83,6 @@ def chunk_by_heading(markdown_text: str) -> list[Chunk]:
     flush()
     return chunks
 
-
 def chunk_fixed_size(
     markdown_text: str, words_per_chunk: int = 150, overlap: int = 30
 ) -> list[str]:

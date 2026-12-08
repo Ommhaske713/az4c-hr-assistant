@@ -133,6 +133,11 @@ repository link and the video link before the deadline.
    ```bash
    .venv/bin/pytest -v
    ```
+5. (Optional) Start the local web UI:
+   ```bash
+   .venv/bin/python app.py
+   ```
+   Then open `http://127.0.0.1:8000` in your browser.
 
 ### What was hard and how I solved it
 - **Superseded policies (Appendix A):** Old policies use the same keywords as current ones (WFH, notice period, mobile allowance). Solved by tagging `Appendix A` chunks as `is_superseded=True` in `assistant/chunker.py` and excluding them from the active retrieval index.
@@ -143,4 +148,4 @@ repository link and the video link before the deadline.
 - Add query synonym expansion (e.g., mapping `"doctor's note"` ↔ `"medical certificate"`) and evaluate against a larger set of multi-part questions.
 
 ### Honest AI-use note
-- Used an AI coding assistant (Antigravity / Gemini) to design the architecture, implement `assistant/chunker.py`, `assistant/retriever.py`, `assistant/qa.py`, and `tests/test_custom.py`, and draft `RESEARCH.md` / `README.md` notes. All code and tests were reviewed and verified locally.
+- Used AI coding assistants (Antigravity and Claude) to brainstorm retrieval trade-offs, assist with boilerplate and the optional web UI (`app.py`, `ui/index.html`), and help refine edge-case tests and documentation. All code and tests were reviewed and verified locally.
