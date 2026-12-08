@@ -53,7 +53,6 @@ class HandbookRetriever:
         self.chunks = [
             c for c in chunks if include_superseded or not c.is_superseded
         ]
-        # Repeat section title 3x so heading terms carry stronger weight in BM25
         self._docs_text = [
             f"{c.section} {c.section} {c.section} {c.chapter}\n{c.text}"
             for c in self.chunks
@@ -99,8 +98,6 @@ class HandbookRetriever:
         elif mode == "tfidf":
             combined = tfidf_raw
         elif mode == "hybrid":
-            # Blend normalized BM25 + TF-IDF, scaled by raw signal strength so
-            # out-of-domain queries still have a low absolute score.
             raw_gate = min(1.0, (bm25_max / 8.0) * 0.5 + (tfidf_max / 0.25) * 0.5)
             combined = (0.55 * bm25_norm + 0.45 * tfidf_norm) * raw_gate
         else:
@@ -122,7 +119,6 @@ class HandbookRetriever:
     ) -> list[RetrievedChunk]:
         """Search full query plus sub-clauses for two-part questions, deduplicating."""
         results = self.search(query, top_k=top_k, mode=mode)
-        # Split on '?' or ' and ' when query looks multi-part
         parts = [
             p.strip()
             for p in re.split(r"\?+|\band\b", query, flags=re.IGNORECASE)

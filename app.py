@@ -95,13 +95,13 @@ class AssistantHandler(BaseHTTPRequestHandler):
         started = time.perf_counter()
         try:
             result = answer(question)
-        except Exception as exc:  # pragma: no cover - surfaced cleanly in UI
+        except Exception as exc:
             self._send_json(500, {"error": str(exc)})
             return
         elapsed_ms = round((time.perf_counter() - started) * 1000)
         self._send_json(200, {**result, "latency_ms": elapsed_ms})
 
-    def log_message(self, format: str, *args) -> None:  # noqa: A002
+    def log_message(self, format: str, *args) -> None:
         return
 
 

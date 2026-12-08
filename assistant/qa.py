@@ -165,7 +165,6 @@ def answer(question: str) -> dict:
     retriever = _get_retriever()
     results = retriever.search_multipart(question, top_k=5, mode="hybrid")
 
-    # Pre-LLM confidence gate for completely off-topic queries
     if not results or (results[0].bm25_score < 1.5 and results[0].tfidf_score < 0.06):
         return {"answer": REFUSAL_ANSWER, "section": None}
 
