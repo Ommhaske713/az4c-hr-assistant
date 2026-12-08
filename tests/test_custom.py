@@ -66,7 +66,27 @@ def test_answer_guardrails_with_mocked_llm(monkeypatch):
     got = answer("How many casual leaves do I get?")
     assert got == {"answer": "The handbook does not cover this. Please ask HR.", "section": None}
 
-    # 2. Valid JSON response -> normalized section & truncated under 800 chars
+    # 2. String "false" must not pass as truthy boolean True
+    monkeypatch.setattr(
+        "assistant.qa.chat",
+        lambda *a, **kw: json.dumps(
+            {"covered": "false", "section": "4.1 Casual leave", "answer": "6 days."}
+        ),
+    )
+    got = answer("How many casual leaves do I get?")
+    assert got == {"answer": "The handbook does not cover this. Please ask HR.", "section": None}
+
+    # 3. Ungrounded number in answer -> forced refusal
+    monkeypatch.setattr(
+        "assistant.qa.chat",
+        lambda *a, **kw: json.dumps(
+            {"covered": True, "section": "4.1 Casual leave", "answer": "Employees get 999 days of casual leave."}
+        ),
+    )
+    got = answer("How many casual leaves do I get?")
+    assert got == {"answer": "The handbook does not cover this. Please ask HR.", "section": None}
+
+    # 4. Valid JSON response -> normalized section & truncated under 800 chars
     long_ans = "You get 6 days of casual leave. " * 40
     monkeypatch.setattr(
         "assistant.qa.chat",
